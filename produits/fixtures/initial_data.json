@@ -1,0 +1,119 @@
+[
+  {
+    "model": "produits.categorie",
+    "pk": 1,
+    "fields": {
+      "nom": "Électronique",
+      "description": "Appareils électroniques et accessoires",
+      "date_creation": "2024-01-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "produits.categorie",
+    "pk": 2,
+    "fields": {
+      "nom": "Informatique",
+      "description": "Ordinateurs, périphériques et logiciels",
+      "date_creation": "2024-01-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "produits.categorie",
+    "pk": 3,
+    "fields": {
+      "nom": "Audio",
+      "description": "Casques, enceintes et équipements audio",
+      "date_creation": "2024-01-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "produits.produit",
+    "pk": 1,
+    "fields": {
+      "nom": "Smartphone Pro X",
+      "description": "Smartphone haut de gamme avec écran AMOLED 6.7\", processeur octa-core et triple capteur photo 200 MP.",
+      "prix": "899.99",
+      "stock": 42,
+      "categorie": 1,
+      "image": "",
+      "disponible": true,
+      "date_ajout": "2024-01-15T10:00:00Z",
+      "date_modification": "2024-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "produits.produit",
+    "pk": 2,
+    "fields": {
+      "nom": "Laptop UltraSlim 14\"",
+      "description": "Ordinateur portable ultra-fin, Intel Core i7, 16 Go RAM, SSD 512 Go. Autonomie 12h.",
+      "prix": "1299.00",
+      "stock": 15,
+      "categorie": 2,
+      "image": "",
+      "disponible": true,
+      "date_ajout": "2024-01-16T10:00:00Z",
+      "date_modification": "2024-01-16T10:00:00Z"
+    }
+  },
+  {
+    "model": "produits.produit",
+    "pk": 3,
+    "fields": {
+      "nom": "Casque Bluetooth ANC",
+      "description": "Casque sans fil avec réduction de bruit active, 30h d'autonomie, son Hi-Fi.",
+      "prix": "249.99",
+      "stock": 28,
+      "categorie": 3,
+      "image": "",
+      "disponible": true,
+      "date_ajout": "2024-01-17T10:00:00Z",
+      "date_modification": "2024-01-17T10:00:00Z"
+    }
+  },
+  {
+    "model": "produits.produit",
+    "pk": 4,
+    "fields": {
+      "nom": "Souris Ergonomique",
+      "description": "Souris sans fil ergonomique, DPI ajustable 400-4000, 6 boutons programmables.",
+      "prix": "59.90",
+      "stock": 0,
+      "categorie": 2,
+      "image": "",
+      "disponible": false,
+      "date_ajout": "2024-01-18T10:00:00Z",
+      "date_modification": "2024-01-18T10:00:00Z"
+    }
+  },
+  {
+    "model": "produits.produit",
+    "pk": 5,
+    "fields": {
+      "nom": "Enceinte Portable Waterproof",
+      "description": "Enceinte Bluetooth IPX7, 360° surround, 20h d'autonomie, résiste à l'eau.",
+      "prix": "129.00",
+      "stock": 8,
+      "categorie": 3,
+      "image": "",
+      "disponible": true,
+      "date_ajout": "2024-01-19T10:00:00Z",
+      "date_modification": "2024-01-19T10:00:00Z"
+    }
+  },
+  {
+    "model": "produits.produit",
+    "pk": 6,
+    "fields": {
+      "nom": "Tablette 10\" 4G",
+      "description": "Tablette Android 4G, écran 10.4\" FHD, 8 Go RAM, 256 Go stockage, stylet inclus.",
+      "prix": "449.00",
+      "stock": 22,
+      "categorie": 1,
+      "image": "",
+      "disponible": true,
+      "date_ajout": "2024-01-20T10:00:00Z",
+      "date_modification": "2024-01-20T10:00:00Z"
+    }
+  }
+]

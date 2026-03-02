@@ -1,0 +1,238 @@
+{% extends 'produits/base.html' %}
+{% load static %}
+
+{# Surcharge du titre de la page #}
+{% block title %}Catalogue{% endblock %}
+
+{% block content %}
+
+{# ---- En-tête avec statistiques -------------------------------- #}
+<div class="row align-items-center mb-4">
+    <div class="col">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Catalogue produits
+        </h1>
+        <p class="text-muted mb-0">{{ stats.total }} produit{{ stats.total|pluralize }}</p>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'produits:creer' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>Nouveau produit
+        </a>
+    </div>
+</div>
+
+{# ---- Cartes statistiques -------------------------------------- #}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 bg-primary bg-opacity-10 h-100">
+            <div class="card-body text-center">
+                <div class="h2 text-primary fw-bold">{{ stats.total }}</div>
+                <div class="text-muted small">Produits au total</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 bg-success bg-opacity-10 h-100">
+            <div class="card-body text-center">
+                <div class="h2 text-success fw-bold">{{ stats.en_stock }}</div>
+                <div class="text-muted small">En stock</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 bg-warning bg-opacity-10 h-100">
+            <div class="card-body text-center">
+                {# Filtre |default_if_none et |floatformat : formatage de nombres #}
+                <div class="h2 text-warning fw-bold">
+                    {{ stats.prix_moyen|default_if_none:0|floatformat:2 }} €
+                </div>
+                <div class="text-muted small">Prix moyen</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ---- Filtres -------------------------------------------------- #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small text-muted">Recherche</label>
+                <input type="text" name="q" value="{{ query }}" 
+                       class="form-control" placeholder="Nom, description...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Catégorie</label>
+                <select name="categorie" class="form-select">
+                    <option value="">Toutes</option>
+                    {# Itération sur un QuerySet Django #}
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" 
+                        {% if cat.id|stringformat:"s" == categorie_selectionnee %}selected{% endif %}>
+                        {{ cat.nom }} ({{ cat.nb }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="form-check mt-4">
+                    <input type="checkbox" name="disponible" value="true" 
+                           class="form-check-input" id="chk-dispo"
+                           {% if request.GET.disponible %}checked{% endif %}>
+                    <label class="form-check-label" for="chk-dispo">En stock</label>
+                </div>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">
+                    <i class="bi bi-search"></i>
+                </button>
+                <a href="{% url 'produits:liste' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{# ---- Grille de produits --------------------------------------- #}
+{% if page_obj.object_list %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        
+        {# Boucle sur les produits de la page courante #}
+        {% for produit in page_obj %}
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm product-card" data-produit-id="{{ produit.pk }}">
+                
+                {# Image du produit #}
+                <div class="position-relative">
+                    {% if produit.image %}
+                        <img src="{{ produit.image.url }}" class="card-img-top product-img" 
+                             alt="{{ produit.nom }}">
+                    {% else %}
+                        <div class="product-img-placeholder card-img-top d-flex align-items-center 
+                                    justify-content-center bg-light">
+                            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                        </div>
+                    {% endif %}
+                    
+                    {# Badge de disponibilité — utilise un tag if #}
+                    {% if produit.disponible and produit.stock > 0 %}
+                        <span class="badge bg-success position-absolute top-0 end-0 m-2">En stock</span>
+                    {% else %}
+                        <span class="badge bg-danger position-absolute top-0 end-0 m-2">Indisponible</span>
+                    {% endif %}
+                </div>
+                
+                <div class="card-body d-flex flex-column">
+                    {# Catégorie #}
+                    {% if produit.categorie %}
+                    <span class="badge bg-secondary bg-opacity-20 text-secondary mb-2 align-self-start">
+                        {{ produit.categorie.nom }}
+                    </span>
+                    {% endif %}
+                    
+                    <h5 class="card-title">{{ produit.nom }}</h5>
+                    
+                    {# Description tronquée avec le filtre |truncatewords #}
+                    {% if produit.description %}
+                    <p class="card-text text-muted small flex-grow-1">
+                        {{ produit.description|truncatewords:15 }}
+                    </p>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="h5 mb-0 text-primary fw-bold">{{ produit.prix }} €</span>
+                        <small class="text-muted">
+                            <i class="bi bi-box me-1"></i>{{ produit.stock }}
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-transparent border-0 d-flex gap-2 pb-3 px-3">
+                    <a href="{% url 'produits:detail' produit.pk %}" 
+                       class="btn btn-outline-primary btn-sm flex-fill">
+                        <i class="bi bi-eye me-1"></i>Voir
+                    </a>
+                    
+                    {# Bouton AJAX — toggle disponibilité sans rechargement de page #}
+                    <button class="btn btn-sm btn-outline-secondary toggle-dispo"
+                            data-id="{{ produit.pk }}"
+                            data-url="{% url 'produits:ajax_toggle' produit.pk %}"
+                            title="Basculer disponibilité">
+                        <i class="bi bi-toggle-{% if produit.disponible %}on text-success{% else %}off text-danger{% endif %}"></i>
+                    </button>
+                    
+                    <a href="{% url 'produits:modifier' produit.pk %}" 
+                       class="btn btn-outline-warning btn-sm"
+                       title="Modifier">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {# ---- Pagination ------------------------------------------- #}
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-5 d-flex justify-content-center">
+        <ul class="pagination">
+            {# Bouton précédent #}
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                {# Conserver les filtres dans la pagination #}
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&categorie={{ categorie_selectionnee }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            
+            {# Numéros de pages #}
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}&q={{ query }}&categorie={{ categorie_selectionnee }}">
+                        {{ num }}
+                    </a>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {# Bouton suivant #}
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&categorie={{ categorie_selectionnee }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+{% else %}
+    {# Message si aucun produit trouvé #}
+    <div class="text-center py-5">
+        <i class="bi bi-search display-1 text-muted"></i>
+        <h3 class="mt-3 text-muted">Aucun produit trouvé</h3>
+        {% if query %}
+            <p class="text-muted">Aucun résultat pour "<strong>{{ query }}</strong>"</p>
+            <a href="{% url 'produits:liste' %}" class="btn btn-outline-primary">Voir tous les produits</a>
+        {% else %}
+            <a href="{% url 'produits:creer' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-2"></i>Créer le premier produit
+            </a>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% endblock %}
+
+{# JavaScript spécifique à cette page #}
+{% block extra_js %}
+<script src="{% static 'produits/js/ajax.js' %}"></script>
+{% endblock %}

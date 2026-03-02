@@ -1,0 +1,30 @@
+{% extends 'produits/base.html' %}
+
+{% block title %}Supprimer {{ produit.nom }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger border-2">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirmer la suppression</h5>
+            </div>
+            <div class="card-body text-center py-5">
+                <i class="bi bi-trash display-2 text-danger mb-3"></i>
+                <h4>Supprimer <strong>{{ produit.nom }}</strong> ?</h4>
+                <p class="text-muted">Cette action est irréversible.</p>
+                
+                <form method="post" class="d-flex gap-3 justify-content-center mt-4">
+                    {% csrf_token %}
+                    <a href="{% url 'produits:detail' produit.pk %}" class="btn btn-outline-secondary btn-lg">
+                        Annuler
+                    </a>
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="bi bi-trash me-2"></i>Supprimer définitivement
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

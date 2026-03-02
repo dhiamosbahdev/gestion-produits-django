@@ -1,0 +1,165 @@
+{% extends 'produits/base.html' %}
+{% load static %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                <h2 class="h4 fw-bold">
+                    <i class="bi bi-box-seam me-2 text-primary"></i>{{ titre }}
+                </h2>
+            </div>
+            
+            <div class="card-body p-4">
+                {# 
+                  enctype="multipart/form-data" : OBLIGATOIRE pour l'upload de fichiers
+                  {% csrf_token %} : Protection CSRF, OBLIGATOIRE dans tout formulaire POST
+                #}
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    {# ---- Nom ---------------------------------------- #}
+                    <div class="mb-3">
+                        <label for="{{ form.nom.id_for_label }}" class="form-label fw-semibold">
+                            {{ form.nom.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.nom }}
+                        {# Affichage des erreurs de validation #}
+                        {% if form.nom.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for err in form.nom.errors %}{{ err }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {# ---- Description -------------------------------- #}
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">
+                            {{ form.description.label }}
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for err in form.description.errors %}{{ err }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {# ---- Prix et stock (côte à côte) --------------- #}
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.prix.id_for_label }}" class="form-label fw-semibold">
+                                {{ form.prix.label }} <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                {{ form.prix }}
+                                <span class="input-group-text">€</span>
+                            </div>
+                            {% if form.prix.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for err in form.prix.errors %}{{ err }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.stock.id_for_label }}" class="form-label fw-semibold">
+                                {{ form.stock.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.stock }}
+                            {% if form.stock.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for err in form.stock.errors %}{{ err }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {# ---- Catégorie ---------------------------------- #}
+                    <div class="mb-3">
+                        <label for="{{ form.categorie.id_for_label }}" class="form-label fw-semibold">
+                            {{ form.categorie.label }}
+                        </label>
+                        {{ form.categorie }}
+                    </div>
+                    
+                    {# ---- Image ------------------------------------- #}
+                    <div class="mb-3">
+                        <label for="{{ form.image.id_for_label }}" class="form-label fw-semibold">
+                            {{ form.image.label }}
+                        </label>
+                        
+                        {# Aperçu de l'image existante (en mode modification) #}
+                        {% if produit.image %}
+                        <div class="mb-2">
+                            <img src="{{ produit.image.url }}" 
+                                 id="apercu-image"
+                                 class="img-thumbnail" 
+                                 style="max-height: 150px;" 
+                                 alt="Image actuelle">
+                        </div>
+                        {% else %}
+                        <img id="apercu-image" class="img-thumbnail d-none" style="max-height: 150px;">
+                        {% endif %}
+                        
+                        {{ form.image }}
+                        <div class="form-text">Format JPG, PNG, WebP. Max 5 Mo.</div>
+                    </div>
+                    
+                    {# ---- Disponibilité ----------------------------- #}
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            {{ form.disponible }}
+                            <label class="form-check-label" for="{{ form.disponible.id_for_label }}">
+                                {{ form.disponible.label }}
+                            </label>
+                        </div>
+                    </div>
+                    
+                    {# ---- Erreurs globales (non-field errors) -------- #}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for err in form.non_field_errors %}
+                        <div><i class="bi bi-exclamation-triangle me-2"></i>{{ err }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    {# ---- Boutons d'action -------------------------- #}
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{% if produit %}{% url 'produits:detail' produit.pk %}{% else %}{% url 'produits:liste' %}{% endif %}" 
+                           class="btn btn-outline-secondary">
+                            Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-2"></i>{{ action }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Prévisualisation de l'image avant upload
+document.getElementById('{{ form.image.id_for_label }}').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            const apercu = document.getElementById('apercu-image');
+            apercu.src = ev.target.result;
+            apercu.classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}

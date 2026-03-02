@@ -1,0 +1,7 @@
+# requirements.txt — Dépendances du projet
+# Installation : pip install -r requirements.txt
+
+Django>=4.2,<5.0
+djangorestframework>=3.14
+Pillow>=10.0         # Traitement des images (ImageField)
+django-cors-headers  # Pour les requêtes AJAX cross-origin (optionnel)

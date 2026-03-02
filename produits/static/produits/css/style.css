@@ -1,0 +1,89 @@
+/* ============================================================
+   style.css — Fichier statique CSS de l'application
+   Chargé via {% static 'produits/css/style.css' %} dans les templates
+   ============================================================ */
+
+/* ---- Variables CSS (thème personnalisable) ---------------- */
+:root {
+    --couleur-primaire: #0d6efd;
+    --couleur-secondaire: #6c757d;
+    --rayon-carte: 12px;
+    --transition-standard: all 0.25s ease;
+}
+
+/* ---- Cartes produits -------------------------------------- */
+.product-card {
+    border-radius: var(--rayon-carte);
+    transition: var(--transition-standard);
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Image produit : hauteur fixe avec recadrage */
+.product-img {
+    height: 200px;
+    object-fit: cover;
+    border-radius: var(--rayon-carte) var(--rayon-carte) 0 0;
+}
+
+.product-img-placeholder {
+    height: 200px;
+    border-radius: var(--rayon-carte) var(--rayon-carte) 0 0;
+}
+
+/* ---- Formulaires ----------------------------------------- */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--couleur-primaire);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* ---- Navbar ---------------------------------------------- */
+.navbar-brand {
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+}
+
+/* ---- Pagination ------------------------------------------ */
+.page-link {
+    border-radius: 8px !important;
+    margin: 0 2px;
+    border: none;
+    color: var(--couleur-primaire);
+}
+
+.page-item.active .page-link {
+    background-color: var(--couleur-primaire);
+}
+
+/* ---- Toast container ------------------------------------- */
+.toast-container {
+    min-width: 280px;
+}
+
+/* ---- Badges ---------------------------------------------- */
+.badge {
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+/* ---- Animation de chargement pour les boutons AJAX ------- */
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ---- Responsive ------------------------------------------ */
+@media (max-width: 768px) {
+    .product-img,
+    .product-img-placeholder {
+        height: 160px;
+    }
+    
+    .h2 {
+        font-size: 1.5rem;
+    }
+}

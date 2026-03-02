@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    {# Balise title : le bloc peut être surchargé par les templates enfants #}
+    <title>{% block title %}GestoProd{% endblock %} — GestoProd</title>
+    
+    {# Fichiers statiques : {% load static %} est obligatoire avant d'utiliser {% static %} #}
+    {% load static %}
+    
+    {# Bootstrap 5 (CDN) + CSS personnalisé #}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    {# CSS de l'application — fichier statique local #}
+    <link rel="stylesheet" href="{% static 'produits/css/style.css' %}">
+    
+    {# Bloc pour CSS supplémentaire dans les pages enfants #}
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{# ================================================================ #}
+{# NAVBAR — Composant partagé dans tous les templates               #}
+{# ================================================================ #}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'produits:liste' %}">
+            <i class="bi bi-box-seam me-2 text-primary"></i>GestoProd
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navMenu">
+            {# Recherche AJAX dans la navbar #}
+            <form class="d-flex ms-auto me-3 position-relative" id="form-recherche-rapide">
+                <input class="form-control form-control-sm" type="search" 
+                       id="input-recherche-rapide" placeholder="Rechercher..." 
+                       autocomplete="off" style="min-width: 220px">
+                {# Liste de suggestions (remplie dynamiquement par AJAX) #}
+                <ul id="suggestions-rapides" class="dropdown-menu w-100 position-absolute shadow" 
+                    style="top: 100%; display: none; z-index: 1000;"></ul>
+            </form>
+            
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'produits:liste' %}">
+                        <i class="bi bi-grid me-1"></i>Catalogue
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link btn btn-primary btn-sm text-white px-3 ms-2" 
+                       href="{% url 'produits:creer' %}">
+                        <i class="bi bi-plus-lg me-1"></i>Nouveau
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link" href="/api/" target="_blank" title="API REST">
+                        <i class="bi bi-code-slash"></i> API
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+{# ================================================================ #}
+{# MESSAGES FLASH (notifications Django)                            #}
+{# ================================================================ #}
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# ================================================================ #}
+{# CONTENU PRINCIPAL — Surchargé par chaque template enfant          #}
+{# ================================================================ #}
+<main class="container my-4">
+    {# Fil d'Ariane (breadcrumb) optionnel #}
+    {% block breadcrumb %}{% endblock %}
+    
+    {# Contenu de la page — obligatoire dans les templates enfants #}
+    {% block content %}{% endblock %}
+</main>
+
+{# ================================================================ #}
+{# FOOTER                                                            #}
+{# ================================================================ #}
+<footer class="bg-dark text-secondary py-4 mt-5">
+    <div class="container text-center">
+        <small>
+            GestoProd — Application Django pédagogique &nbsp;|&nbsp;
+            <a href="/api/" class="text-secondary" target="_blank">
+                <i class="bi bi-code-slash me-1"></i>API REST
+            </a>
+            &nbsp;|&nbsp;
+            <a href="/admin/" class="text-secondary" target="_blank">
+                <i class="bi bi-shield-lock me-1"></i>Admin
+            </a>
+        </small>
+    </div>
+</footer>
+
+{# ================================================================ #}
+{# SCRIPTS JavaScript                                                #}
+{# ================================================================ #}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+{# JS principal de l'application #}
+<script src="{% static 'produits/js/main.js' %}"></script>
+
+{# Bloc pour JS supplémentaire dans les pages enfants #}
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
