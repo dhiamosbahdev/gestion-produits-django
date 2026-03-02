@@ -1,0 +1,28 @@
+# Dans le terminal VSCode
+```
+
+Crée le fichier `.gitignore` et colle-y ceci :
+```
+# Environnement virtuel
+venv/
+
+# Base de données locale
+db.sqlite3
+
+# Fichiers médias uploadés
+media/
+
+# Fichiers Python compilés
+__pycache__/
+*.pyc
+*.pyo
+
+# VSCode
+.vscode/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Variables d'environnement sensibles
+.env
